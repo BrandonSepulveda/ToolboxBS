@@ -12,7 +12,7 @@ class Toolbox {
         try {
 #if SETUP
             string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "ToolboxBS");
-            if (MessageBox.Show("Instalar o actualizar ToolboxBS en " + root + " y crear un acceso en Inicio?", "ToolboxBS 5.0 Preview", MessageBoxButtons.YesNo) != DialogResult.Yes) return 0;
+            if (MessageBox.Show("Instalar o actualizar ToolboxBS en " + root + " y crear un acceso en Inicio?", "ToolboxBS 5.0", MessageBoxButtons.YesNo) != DialogResult.Yes) return 0;
             Directory.CreateDirectory(Path.Combine(root, "src"));
             Extract("App",Path.Combine(root,"ToolboxBS.exe"));
             Extract("Source",Path.Combine(root,@"src\ToolboxBS.ps1"));
