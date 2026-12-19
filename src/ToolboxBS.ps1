@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    ToolboxBS 5.0 - Enterprise / La navaja suiza de Windows
+    ToolboxBS 5.0.1 - Enterprise / La navaja suiza de Windows
 .DESCRIPTION
     Suite de mantenimiento, diagnostico, limpieza, rendimiento, seguridad, red y despliegue
     para Windows 10/11. Arquitectura por catalogo: las herramientas son datos y la UI se
@@ -2604,7 +2604,7 @@ $null = $sb.Append("<h2>Software instalado ($($sw.Count) programas)</h2><div cla
 foreach ($s in $sw) { $null = $sb.Append("<tr><td class=k>$($s.DisplayName)</td><td>$($s.DisplayVersion)</td><td>$($s.Publisher)</td></tr>") }
 $null = $sb.Append("</table></div>")
 
-$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS 5.0</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
+$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS 5.0.1</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
 
 $f = Join-Path (BSDir "reportes") ("reporte_" + $env:COMPUTERNAME + "_" + (Stamp) + ".html")
 $sb.ToString() | Set-Content $f -Encoding UTF8
@@ -4418,7 +4418,7 @@ if ($ExportCatalog) {
     # (la version web) se genere sin volver a escribir el PowerShell a mano.
     if ($WithCode) {
         [pscustomobject]@{
-            Version    = '5.0'
+            Version    = '5.0.1'
             Generado   = (Get-Date).ToString('s')
             Preludio   = $Global:Prelude
             Categorias = $Global:Cats
@@ -4475,7 +4475,7 @@ if ($RunTool) {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Name="MainWindow" Title="ToolboxBS 5.0" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
+        x:Name="MainWindow" Title="ToolboxBS 5.0.1" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip" FontFamily="Segoe UI">
 
@@ -4687,7 +4687,7 @@ $xaml = @'
                   <TextBlock Text="TOOLBOX" Foreground="White" FontSize="17" FontWeight="Bold"/>
                   <TextBlock Text="BS" Foreground="{DynamicResource AccentBlue}" FontSize="17" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="LblVersion" Text="5.0" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
+                <TextBlock x:Name="LblVersion" Text="5.0.1" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
               </StackPanel>
             </StackPanel>
 
@@ -5404,7 +5404,7 @@ function Start-BSRun($tools, $revert) {
     $modo = if ($revert) { "REVERSION" } else { "EJECUCION" }
     Emit ""
     Emit ("=" * 78) 'head'
-    Emit "  ToolboxBS 5.0 - $modo de $($Global:TotalTareas) tarea(s)" 'head'
+    Emit "  ToolboxBS 5.0.1 - $modo de $($Global:TotalTareas) tarea(s)" 'head'
     Emit "  $(Get-Date -Format 'dddd dd/MM/yyyy HH:mm:ss')  |  $env:COMPUTERNAME  |  $env:USERNAME" 'dim'
     Emit "  Registro: $($Global:SesionLog)" 'dim'
     Emit ("=" * 78) 'head'
@@ -5878,10 +5878,10 @@ $script:ReleaseApi = 'https://api.github.com/repos/BrandonSepulveda/ToolboxBS/re
 function Get-BSUpdate($release) {
     if ($release.draft -or $release.prerelease -or $release.tag_name -cnotmatch '^v?\d+\.\d+(\.\d+)?$') { return }
     $version = [version]($release.tag_name -replace '^v','')
-    if ($version -le [version]'5.0.0') { return }
-    $asset = $release.assets | Where-Object name -ceq 'ToolboxBS-Setup.exe' | Select-Object -First 1
-    $url = "https://github.com/BrandonSepulveda/ToolboxBS/releases/download/$($release.tag_name)/ToolboxBS-Setup.exe"
-    if ($asset.browser_download_url -cne $url -or $asset.digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'La versión no ofrece un instalador verificable.' }
+    if ($version -le [version]'5.0.1') { return }
+    $asset = $release.assets | Where-Object name -ceq 'ToolboxBS.ps1' | Select-Object -First 1
+    $url = "https://github.com/BrandonSepulveda/ToolboxBS/releases/download/$($release.tag_name)/ToolboxBS.ps1"
+    if ($asset.browser_download_url -cne $url -or $asset.digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'La versión no ofrece un script verificable.' }
     return $asset
 }
 function Test-BSDownload([byte[]]$data,[string]$digest) {
@@ -5920,11 +5920,11 @@ $script:CheckTimer.Add_Tick({
             $bytes = $script:Request.GetAwaiter().GetResult()
             if (!(Test-BSDownload $bytes $script:Asset.digest)) { throw 'Descarga descartada. El SHA-256 no coincide.' }
             $save = New-Object Microsoft.Win32.SaveFileDialog
-            $save.FileName = 'ToolboxBS-Setup.exe'
-            $save.Filter = 'Instalador|*.exe'
+            $save.FileName = 'ToolboxBS.ps1'
+            $save.Filter = 'PowerShell|*.ps1'
             if ($save.ShowDialog($window)) {
                 [IO.File]::WriteAllBytes($save.FileName,$bytes)
-                Show-BSNote "SHA-256 verificado. Cierra ToolboxBS y abre $($save.FileName) para instalar."
+                Show-BSNote "SHA-256 verificado. Script guardado en $($save.FileName)."
             } else { Show-BSNote 'Actualización cancelada.' }
         }
     } catch { Show-BSNote "No se pudo actualizar. $($_.Exception.Message)" }
@@ -5943,7 +5943,7 @@ Add-BSButton DeskOptions AutoRelease 'Al iniciar · No' {
         (UI 'AutoRelease').Content = if ($enable) { 'Al iniciar · Sí' } else { 'Al iniciar · No' }
     } catch { Show-BSNote $_.Exception.Message }
 }
-(UI 'AutoRelease').ToolTip = 'Consultar GitHub y descargar una nueva versión al iniciar. Tú decides si la guardas e instalas.'
+(UI 'AutoRelease').ToolTip = 'Consultar GitHub y descargar una nueva versión al iniciar. Tú decides si la guardas y ejecutas.'
 if ((Get-Content -LiteralPath $script:AutoFile -ErrorAction SilentlyContinue -TotalCount 1) -eq 'True') {
     (UI 'AutoRelease').Content = 'Al iniciar · Sí'
     if (!$SelfTest -and !$Shot) { $window.Add_ContentRendered({ Start-BSCheck }) }
@@ -6199,7 +6199,7 @@ foreach ($r in $Global:Recetas) { $RecipePanel.Children.Add((New-RecipeButton $r
                 Nombre  = [System.IO.Path]::GetFileNameWithoutExtension($dlg.FileName)
                 Creado  = (Get-Date).ToString('s')
                 Equipo  = $env:COMPUTERNAME
-                Version = '5.0'
+                Version = '5.0.1'
                 Ids     = $sel
             } | ConvertTo-Json -Depth 4 | Set-Content $dlg.FileName -Encoding UTF8
             [System.Windows.MessageBox]::Show("Perfil guardado con $($sel.Count) herramientas:`n$($dlg.FileName)", "ToolboxBS", 'OK', 'Information') | Out-Null
@@ -6307,7 +6307,7 @@ $window.Add_Closing({
 Update-Stats
 Update-Health
 Show-View 'dash'
-Write-Con "ToolboxBS 5.0 listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
+Write-Con "ToolboxBS 5.0.1 listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
 Write-Con "La salida de cada tarea aparece aqui en vivo y se guarda en Documentos\ToolboxBS\logs." 'dim'
 
 if ($Shot) {
@@ -6346,7 +6346,7 @@ if ($SelfTest) {
     }
     $digest = 'sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
     if (!(Test-BSDownload @(97,98,99) $digest) -or (Test-BSDownload @(97,99) $digest)) { $fallos += 'SHA256' }
-    $demo = @{tag_name='v5.1';assets=@(@{name='ToolboxBS-Setup.exe';digest=$digest;browser_download_url='https://github.com/BrandonSepulveda/ToolboxBS/releases/download/v5.1/ToolboxBS-Setup.exe'})}
+    $demo = @{tag_name='v5.1';assets=@(@{name='ToolboxBS.ps1';digest=$digest;browser_download_url='https://github.com/BrandonSepulveda/ToolboxBS/releases/download/v5.1/ToolboxBS.ps1'})}
     if (!(Get-BSUpdate $demo)) { $fallos += 'Versión de prueba' }
     $demo.assets[0].browser_download_url = 'https://example.org/'
     try { Get-BSUpdate $demo; $fallos += 'URL ajena' } catch {}

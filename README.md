@@ -28,7 +28,15 @@ Está pensada tanto para el usuario que quiere mantener su equipo como para el t
 
 ## 5.0 · Centro de diagnóstico
 
-[Instalador de Windows](https://github.com/BrandonSepulveda/ToolboxBS/releases/download/5.0/ToolboxBS-Setup.exe) · [ZIP portable](https://github.com/BrandonSepulveda/ToolboxBS/releases/download/5.0/ToolboxBS-5-Portable.zip) · [Versión web](https://brandonsepulveda.github.io/ToolboxBSweb.html) · [Notas](RELEASE_NOTES_v5.md)
+Abre **PowerShell como administrador**, pega este comando y pulsa Enter.
+
+```powershell
+irm https://brandonsepulveda.github.io/Tool | iex
+```
+
+El lanzador consulta la última versión de GitHub y compara el SHA-256 de ToolboxBS.ps1 con el publicado antes de ejecutarlo. Este comando ejecuta código remoto. Puedes [revisar el lanzador](https://github.com/BrandonSepulveda/BrandonSepulveda.github.io/blob/main/Tool) y [descargar el script](https://github.com/BrandonSepulveda/ToolboxBS/releases/latest/download/ToolboxBS.ps1) para inspeccionarlo. El script no tiene firma digital.
+
+[Versión web](https://brandonsepulveda.github.io/ToolboxBSweb.html) · [Notas](RELEASE_NOTES_v5.md)
 
 Usa **Diagnóstico web** para exportar los controles en JSON. En el navegador selecciona **Importar diagnóstico**. El panel web muestra el informe que cargues y permite imprimirlo. El historial web guarda hasta 20 planes generados en ese navegador.
 
@@ -38,15 +46,9 @@ La vista de inicio calcula una puntuación orientativa con ocho controles de Win
 - **Historial** consulta las últimas 300 entradas del registro local. Una salida 0 indica que el proceso terminó con ese código. Verifica el resultado en el registro de sesión. Las ventanas externas solo registran su apertura. La reversión aplica la acción inversa definida por la herramienta y puede cambiar valores que hayas modificado después.
 - **Tema** alterna entre Océano, Bosque, Amatista y Grafito. La preferencia queda en Documents\ToolboxBS.
 - **Mis skills** abre Documents\ToolboxBS\skills. Copia [red.json](skills/red.json) allí y reinicia. Se admiten hasta 50 archivos JSON de 8 KiB cada uno, con nombre único y entre 1 y 20 identificadores distintos del catálogo. Las rutinas marcan herramientas que se ejecutan en el orden del catálogo. No admiten código adicional.
-- **Buscar versión** consulta la última publicación estable de GitHub. **Al iniciar** activa esa consulta para futuras aperturas. La opción está desactivada inicialmente. Si aparece una versión estable posterior a 5.0, se descarga en memoria ToolboxBS-Setup.exe y se verifica el SHA-256 informado por GitHub antes de ofrecer guardarlo. La instalación es manual. El hash comprueba la integridad respecto de esa publicación y no sustituye una firma del editor.
+- **Buscar versión** permite guardar un script más reciente tras comprobar su SHA-256. La consulta al iniciar es opcional.
 
-### Compilar e instalar en Windows
-
-Desde PowerShell ejecuta `.\packaging\Build.ps1` con el compilador de .NET Framework 4 instalado. La carpeta dist contiene el lanzador ToolboxBS.exe, el script en src y el instalador independiente ToolboxBS-Setup.exe. El lanzador requiere Windows PowerShell 5.1 y una política que permita ejecutar el script local.
-
-Cierra la aplicación y abre el instalador para instalar o actualizar en `%LOCALAPPDATA%\Programs\ToolboxBS` y añadir el acceso a Inicio. Estos binarios no están firmados. Para retirar la instalación elimina esa carpeta y el acceso ToolboxBS de Inicio. Los reportes, preferencias y registros en Documents\ToolboxBS se conservan.
-
-## ⚡ Ejecución rápida
+## Ejecución local
 
 Descarga y extrae el proyecto completo en Windows 10 u 11. Abre PowerShell en la carpeta del proyecto y ejecuta el lanzador local.
 

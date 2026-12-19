@@ -13,8 +13,12 @@
 
 El generador comparte 258 herramientas y 11 rutinas con la aplicación. Admite búsquedas por síntomas, perfiles, skills, temas, historial local de planes y revisión previa. Para aplicar tareas o consultar el estado real del equipo necesitas Windows.
 
-## Descargas
+## Ejecutar desde PowerShell
 
-Elige ToolboxBS-Setup.exe para instalar por usuario, ToolboxBS-5-Portable.zip para extraer y abrir ToolboxBS.exe o ToolboxBS.ps1 para usar el script independiente con Windows PowerShell 5.1. Cierra la versión anterior antes de actualizar. Los binarios y el script no tienen firma digital. SHA256SUMS.txt contiene los hashes para comprobar las descargas.
+Abre **PowerShell como administrador**, pega este comando y pulsa Enter.
 
-Revisa los cambios antes de ejecutarlos. Algunas herramientas requieren privilegios de administrador, conexión a internet o un reinicio. La reversión depende de cada herramienta y no reemplaza una copia de seguridad.
+```powershell
+irm https://brandonsepulveda.github.io/Tool | iex
+```
+
+El lanzador consulta la última versión de GitHub y compara el SHA-256 de ToolboxBS.ps1 con el publicado antes de ejecutarlo. Este comando ejecuta código remoto. Puedes [revisar el lanzador](https://github.com/BrandonSepulveda/BrandonSepulveda.github.io/blob/main/Tool) y [descargar el script](https://github.com/BrandonSepulveda/ToolboxBS/releases/latest/download/ToolboxBS.ps1) para inspeccionarlo. El script no tiene firma digital.
