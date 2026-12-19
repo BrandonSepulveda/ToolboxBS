@@ -26,6 +26,22 @@ Está pensada tanto para el usuario que quiere mantener su equipo como para el t
 
 ---
 
+## 5.0 Preview · Centro de diagnóstico
+
+La vista de inicio calcula una puntuación orientativa con ocho controles de Windows. Cada control disponible aporta 100, 50 o 0 puntos según su estado. Se muestra el promedio si hay al menos cuatro datos. Usa **Actualizar diagnóstico** antes de exportar.
+
+- **Informe técnico** guarda un HTML local con referencia opcional, fecha y controles. Usa el navegador para imprimirlo. Revisa el contenido antes de compartirlo.
+- **Historial** consulta las últimas 300 entradas del registro local. Una salida 0 indica que el proceso terminó con ese código. Verifica el resultado en el registro de sesión. Las ventanas externas solo registran su apertura. La reversión aplica la acción inversa definida por la herramienta y puede cambiar valores que hayas modificado después.
+- **Tema** alterna entre Océano, Bosque, Amatista y Grafito. La preferencia queda en Documents\ToolboxBS.
+- **Mis skills** abre Documents\ToolboxBS\skills. Copia [red.json](skills/red.json) allí y reinicia. Se admiten hasta 50 archivos JSON de 8 KiB cada uno, con nombre único y entre 1 y 20 identificadores distintos del catálogo. Las rutinas marcan herramientas que se ejecutan en el orden del catálogo. No admiten código adicional.
+- **Buscar versión** consulta la última publicación estable de GitHub. **Al iniciar** activa esa consulta para futuras aperturas. La opción está desactivada inicialmente. Si aparece una versión estable desde 5.0, se descarga en memoria ToolboxBS-Setup.exe y se verifica el SHA-256 informado por GitHub antes de ofrecer guardarlo. La instalación es manual. El hash comprueba la integridad respecto de esa publicación y no sustituye una firma del editor.
+
+### Compilar e instalar en Windows
+
+Desde PowerShell ejecuta `.\packaging\Build.ps1` con el compilador de .NET Framework 4 instalado. La carpeta dist contiene el lanzador ToolboxBS.exe, el script en src y el instalador independiente ToolboxBS-Setup.exe. El lanzador requiere Windows PowerShell 5.1 y una política que permita ejecutar el script local.
+
+Cierra la aplicación y abre el instalador para instalar o actualizar en `%LOCALAPPDATA%\Programs\ToolboxBS` y añadir el acceso a Inicio. Estos binarios de prueba no están firmados. Para retirar la instalación elimina esa carpeta y el acceso ToolboxBS de Inicio. Los reportes, preferencias y registros en Documents\ToolboxBS se conservan.
+
 ## ⚡ Ejecución rápida
 
 Descarga y extrae el proyecto completo en Windows 10 u 11. Abre PowerShell en la carpeta del proyecto y ejecuta el lanzador local.
@@ -150,7 +166,7 @@ ToolboxBS pide privilegios de Administrador porque casi todo lo que hace los nec
 - **Puedes leer lo que va a ejecutar antes de ejecutarlo.** Clic derecho en cualquier tarjeta → *Ver el código que ejecuta*. En la versión web, el enlace «ver código» de cada tarjeta.
 - **Todo queda registrado.** Cada sesión deja su log completo en disco.
 - **No hay telemetría.** La herramienta no envía nada a ningún servidor propio. Las descargas que hace (Sysinternals, NirSoft, winget) van directo a su origen oficial y están a la vista en el código.
-- **El `.ps1` de las releases está firmado digitalmente.** Verifícalo con `Get-AuthenticodeSignature .\ToolboxBS.ps1`.
+- **Comprueba la firma del script que descargues.** Verifícalo con `Get-AuthenticodeSignature .\ToolboxBS.ps1`.
 
 ---
 

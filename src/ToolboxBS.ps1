@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    ToolboxBS v4 - Enterprise / La navaja suiza de Windows
+    ToolboxBS 5.0 Preview - Enterprise / La navaja suiza de Windows
 .DESCRIPTION
     Suite de mantenimiento, diagnostico, limpieza, rendimiento, seguridad, red y despliegue
     para Windows 10/11. Arquitectura por catalogo: las herramientas son datos y la UI se
@@ -1687,7 +1687,8 @@ if ($lic) {
     ROW "Canal" $lic.ProductKeyChannel
     ROW "Clave parcial" $lic.PartialProductKey
     if ($lic.GracePeriodRemaining -gt 0) { ROW "Gracia restante" "$([math]::Round($lic.GracePeriodRemaining / 1440)) dias" }
-    if ($lic.LicenseStatusReason) { ROW "Codigo" ("0x" + [Convert]::ToString($lic.LicenseStatusReason, 16)) }
+    if (!$lic) { throw "Sin datos" }
+        if ($lic.LicenseStatusReason) { ROW "Codigo" ("0x" + [Convert]::ToString($lic.LicenseStatusReason, 16)) }
 }
 else { WARN "No se encontro ningun producto Windows con clave instalada." }
 
@@ -2523,7 +2524,7 @@ $null = $sb.Append(@"
 <!doctype html><html lang=es><head><meta charset=utf-8>
 <title>Reporte ToolboxBS - $env:COMPUTERNAME</title>
 <style>
-:root{--bg:#09090b;--card:#18181b;--bd:#27272a;--tx:#e4e4e7;--mu:#a1a1aa;--ac:#3b82f6;--ok:#10b981;--wr:#eab308;--er:#ef4444}
+:root{--bg:#09090b;--card:#18181b;--bd:#27272a;--tx:#e4e4e7;--mu:#C3CAD6;--ac:#3b82f6;--ok:#10b981;--wr:#eab308;--er:#ef4444}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 "Segoe UI",system-ui,sans-serif;padding:32px}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:32px 0 12px;border-bottom:1px solid var(--bd);padding-bottom:8px}
 .sub{color:var(--mu);margin-bottom:24px}
@@ -2603,7 +2604,7 @@ $null = $sb.Append("<h2>Software instalado ($($sw.Count) programas)</h2><div cla
 foreach ($s in $sw) { $null = $sb.Append("<tr><td class=k>$($s.DisplayName)</td><td>$($s.DisplayVersion)</td><td>$($s.Publisher)</td></tr>") }
 $null = $sb.Append("</table></div>")
 
-$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS v4</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
+$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS 5.0 Preview</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
 
 $f = Join-Path (BSDir "reportes") ("reporte_" + $env:COMPUTERNAME + "_" + (Stamp) + ".html")
 $sb.ToString() | Set-Content $f -Encoding UTF8
@@ -4474,7 +4475,7 @@ if ($RunTool) {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Name="MainWindow" Title="ToolboxBS v4" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
+        x:Name="MainWindow" Title="ToolboxBS 5.0 Preview" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip" FontFamily="Segoe UI">
 
@@ -4484,8 +4485,8 @@ $xaml = @'
     <SolidColorBrush x:Key="Zinc850" Color="#1f1f22"/>
     <SolidColorBrush x:Key="Zinc800" Color="#27272a"/>
     <SolidColorBrush x:Key="Zinc700" Color="#3f3f46"/>
-    <SolidColorBrush x:Key="Zinc500" Color="#71717a"/>
-    <SolidColorBrush x:Key="Zinc400" Color="#a1a1aa"/>
+    <SolidColorBrush x:Key="Zinc500" Color="#A0A9BA"/>
+    <SolidColorBrush x:Key="Zinc400" Color="#C3CAD6"/>
     <SolidColorBrush x:Key="Zinc200" Color="#e4e4e7"/>
     <SolidColorBrush x:Key="AccentBlue" Color="#3b82f6"/>
     <SolidColorBrush x:Key="AccentBlueHover" Color="#2563eb"/>
@@ -4513,7 +4514,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="{StaticResource Zinc850}"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Zinc850}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -4530,12 +4531,12 @@ $xaml = @'
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="{StaticResource Zinc900}" BorderBrush="{StaticResource Zinc800}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <Border x:Name="b" Background="{DynamicResource Zinc900}" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource Zinc850}"/>
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Zinc850}"/>
                 <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Zinc500}"/>
                 <Setter Property="Foreground" Value="{StaticResource Zinc200}"/>
               </Trigger>
@@ -4563,7 +4564,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource Zinc800}"/>
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Zinc800}"/>
                 <Setter Property="Foreground" Value="White"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -4581,7 +4582,7 @@ $xaml = @'
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
-            <Border x:Name="bd" Background="{StaticResource Zinc900}" BorderBrush="{StaticResource Zinc800}" BorderThickness="1" CornerRadius="12" Padding="14,12">
+            <Border x:Name="bd" Background="{DynamicResource Zinc900}" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1" CornerRadius="12" Padding="14,12">
               <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto"/>
@@ -4598,7 +4599,7 @@ $xaml = @'
                   <TextBlock Text="{Binding ToolTip, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" Foreground="{StaticResource Zinc500}"
                              Margin="0,3,0,0" TextWrapping="Wrap" MaxHeight="30" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <Border Grid.Column="2" x:Name="tr" Width="38" Height="21" CornerRadius="11" Background="{StaticResource Zinc800}"
+                <Border Grid.Column="2" x:Name="tr" Width="38" Height="21" CornerRadius="11" Background="{DynamicResource Zinc800}"
                         BorderBrush="{StaticResource Zinc700}" BorderThickness="1" VerticalAlignment="Center" Margin="8,0,0,0">
                   <Ellipse x:Name="dot" Width="13" Height="13" Fill="{StaticResource Zinc500}" HorizontalAlignment="Left" Margin="3,0,0,0">
                     <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
@@ -4608,13 +4609,13 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="{StaticResource Zinc850}"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Zinc850}"/>
                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Zinc700}"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
                 <Setter TargetName="bd" Property="Background" Value="#142563eb"/>
-                <Setter TargetName="tr" Property="Background" Value="{StaticResource AccentBlue}"/>
+                <Setter TargetName="tr" Property="Background" Value="{DynamicResource AccentBlue}"/>
                 <Setter TargetName="tr" Property="BorderThickness" Value="0"/>
                 <Setter TargetName="dot" Property="Fill" Value="White"/>
                 <Setter TargetName="dot" Property="RenderTransform">
@@ -4628,8 +4629,8 @@ $xaml = @'
     </Style>
 
     <Style x:Key="StatCard" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource Zinc900}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource Zinc800}"/>
+      <Setter Property="Background" Value="{DynamicResource Zinc900}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Zinc800}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="12"/>
       <Setter Property="Padding" Value="18,15"/>
@@ -4642,7 +4643,7 @@ $xaml = @'
     </Style>
   </Window.Resources>
 
-  <Border Background="{StaticResource Zinc950}" CornerRadius="12" BorderBrush="{StaticResource Zinc800}" BorderThickness="1">
+  <Border Background="{DynamicResource Zinc950}" CornerRadius="12" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1">
     <Grid>
       <Border CornerRadius="12" Opacity="0.45">
         <Border.Background>
@@ -4669,7 +4670,7 @@ $xaml = @'
         </Grid.ColumnDefinitions>
 
         <!-- SIDEBAR -->
-        <Border Grid.Column="0" Background="#F218181b" CornerRadius="12,0,0,12" BorderBrush="{StaticResource Zinc800}" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="#F218181b" CornerRadius="12,0,0,12" BorderBrush="{DynamicResource Zinc800}" BorderThickness="0,0,1,0">
           <Grid Margin="0,18,0,16">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
@@ -4678,15 +4679,15 @@ $xaml = @'
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,0,20,20">
-              <Border Width="38" Height="38" Background="{StaticResource Zinc950}" BorderBrush="{StaticResource Zinc800}" BorderThickness="1" CornerRadius="9" Margin="0,0,11,0">
-                <TextBlock Text="BS" Foreground="{StaticResource AccentBlue}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border Width="38" Height="38" Background="{DynamicResource Zinc950}" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1" CornerRadius="9" Margin="0,0,11,0">
+                <TextBlock Text="BS" Foreground="{DynamicResource AccentBlue}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <StackPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="TOOLBOX" Foreground="White" FontSize="17" FontWeight="Bold"/>
-                  <TextBlock Text="BS" Foreground="{StaticResource AccentBlue}" FontSize="17" FontWeight="Bold"/>
+                  <TextBlock Text="BS" Foreground="{DynamicResource AccentBlue}" FontSize="17" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="LblVersion" Text="v4.0 ENTERPRISE" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
+                <TextBlock x:Name="LblVersion" Text="5.0 PREVIEW" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
               </StackPanel>
             </StackPanel>
 
@@ -4719,7 +4720,7 @@ $xaml = @'
             <RowDefinition Height="76"/>
           </Grid.RowDefinitions>
 
-          <Border Grid.Row="0" x:Name="TitleBar" Background="#E609090b" BorderBrush="{StaticResource Zinc800}" BorderThickness="0,0,0,1">
+          <Border Grid.Row="0" x:Name="TitleBar" Background="#E609090b" BorderBrush="{DynamicResource Zinc800}" BorderThickness="0,0,0,1">
             <Grid Margin="26,0,14,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -4731,7 +4732,7 @@ $xaml = @'
                 <TextBlock x:Name="LblSub" Text="Centro de comando" FontSize="12.5" Foreground="{StaticResource Zinc500}" VerticalAlignment="Bottom" Margin="10,0,0,3"/>
               </StackPanel>
 
-              <Border Grid.Column="1" x:Name="SearchBox" Background="{StaticResource Zinc900}" BorderBrush="{StaticResource Zinc800}" BorderThickness="1"
+              <Border Grid.Column="1" x:Name="SearchBox" Background="{DynamicResource Zinc900}" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1"
                       CornerRadius="8" Height="34" Margin="28,0,16,0" MaxWidth="420" HorizontalAlignment="Right" Visibility="Collapsed">
                 <Grid Margin="10,0">
                   <Grid.ColumnDefinitions>
@@ -4743,7 +4744,7 @@ $xaml = @'
                   <Grid Grid.Column="1">
                     <TextBlock x:Name="SearchHint" Text="Síntoma, herramienta o seleccionadas (Ctrl+F)" Foreground="{StaticResource Zinc700}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <TextBox x:Name="SearchInput" Background="Transparent" Foreground="{StaticResource Zinc200}" BorderThickness="0" FontSize="12.5"
-                             VerticalContentAlignment="Center" CaretBrush="{StaticResource AccentBlue}"/>
+                             VerticalContentAlignment="Center" CaretBrush="{DynamicResource AccentBlue}"/>
                   </Grid>
                   <Button Grid.Column="2" x:Name="BtnSearchClear" Style="{StaticResource WinBtn}" Width="24" Height="24" Content="&#xE711;" Visibility="Collapsed"/>
                 </Grid>
@@ -4762,16 +4763,38 @@ $xaml = @'
             <!-- VISTA: DASHBOARD -->
             <ScrollViewer x:Name="ViewDash" VerticalScrollBarVisibility="Auto" Padding="26,20,20,10">
               <StackPanel Margin="0,0,8,20">
-                <TextBlock x:Name="DashHello" Text="Bienvenido" FontSize="30" FontWeight="Bold" Foreground="White"/>
-                <TextBlock x:Name="DashSub" Text="Estado del equipo en tiempo real" FontSize="13" Foreground="{StaticResource Zinc400}" Margin="0,4,0,22"/>
+                <Border CornerRadius="16" Padding="22,17" Margin="0,0,10,16">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop x:Name="ThemeStart" Color="#182D54" Offset="0"/>
+                      <GradientStop x:Name="ThemeEnd" Color="#172036" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Width="156" VerticalAlignment="Center">
+                      <TextBlock Text="SALUD DEL EQUIPO" Foreground="#C6D7F7" FontWeight="SemiBold" FontSize="11"/>
+                      <TextBlock x:Name="Score" Foreground="White" FontSize="30" FontWeight="Bold"/>
+                      <ProgressBar x:Name="HealthBar" Height="5" Background="#45000000" Foreground="#63E4CE" BorderThickness="0"/>
+                      <TextBlock x:Name="Coverage" Foreground="#D5E2FB" Margin="0,6,0,0" FontSize="11"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="TOOLBOX BS    /    CENTRO DE DIAGNÓSTICO" FontWeight="SemiBold" FontSize="11" Foreground="#B6D9FF"/>
+                      <TextBlock x:Name="DashHello" FontSize="26" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock x:Name="DashSub" Foreground="#DAE5FA" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                      <WrapPanel x:Name="DeskActions"/>
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <WrapPanel x:Name="DeskOptions" Margin="0,0,0,12"/>
+                <TextBlock x:Name="DeskNote" Foreground="{StaticResource Zinc400}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
 
                 <TextBlock Text="ESTADO EN VIVO" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Zinc500}" Margin="0,0,0,10"/>
                 <UniformGrid x:Name="StatGrid" Columns="4">
                   <Border Style="{StaticResource StatCard}">
                     <StackPanel>
                       <TextBlock Text="PROCESADOR" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Zinc500}"/>
-                      <TextBlock x:Name="StCpu" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentBlue}" Margin="0,4,0,0"/>
-                      <ProgressBar x:Name="BarCpu" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentBlue}" Background="{StaticResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
+                      <TextBlock x:Name="StCpu" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" Margin="0,4,0,0"/>
+                      <ProgressBar x:Name="BarCpu" Height="4" Maximum="100" Value="0" Foreground="{DynamicResource AccentBlue}" Background="{DynamicResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
                       <TextBlock x:Name="StCpuName" Text="" FontSize="10" Foreground="{StaticResource Zinc500}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                   </Border>
@@ -4779,7 +4802,7 @@ $xaml = @'
                     <StackPanel>
                       <TextBlock Text="MEMORIA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Zinc500}"/>
                       <TextBlock x:Name="StRam" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentPurple}" Margin="0,4,0,0"/>
-                      <ProgressBar x:Name="BarRam" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentPurple}" Background="{StaticResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
+                      <ProgressBar x:Name="BarRam" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentPurple}" Background="{DynamicResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
                       <TextBlock x:Name="StRamTxt" Text="" FontSize="10" Foreground="{StaticResource Zinc500}" Margin="0,6,0,0"/>
                     </StackPanel>
                   </Border>
@@ -4787,7 +4810,7 @@ $xaml = @'
                     <StackPanel>
                       <TextBlock Text="DISCO DE SISTEMA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Zinc500}"/>
                       <TextBlock x:Name="StDisk" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,4,0,0"/>
-                      <ProgressBar x:Name="BarDisk" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentGreen}" Background="{StaticResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
+                      <ProgressBar x:Name="BarDisk" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentGreen}" Background="{DynamicResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
                       <TextBlock x:Name="StDiskTxt" Text="" FontSize="10" Foreground="{StaticResource Zinc500}" Margin="0,6,0,0"/>
                     </StackPanel>
                   </Border>
@@ -4804,7 +4827,7 @@ $xaml = @'
                     <StackPanel>
                       <TextBlock x:Name="StBatLbl" Text="BATERIA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Zinc500}"/>
                       <TextBlock x:Name="StBat" Text="--%" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,4,0,0"/>
-                      <ProgressBar x:Name="BarBat" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentGreen}" Background="{StaticResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
+                      <ProgressBar x:Name="BarBat" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentGreen}" Background="{DynamicResource Zinc800}" BorderThickness="0" Margin="0,6,0,0"/>
                       <TextBlock x:Name="StBatTxt" Text="" FontSize="10" Foreground="{StaticResource Zinc500}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                   </Border>
@@ -4820,7 +4843,7 @@ $xaml = @'
                 <TextBlock Text="ACCESOS DIRECTOS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Zinc500}" Margin="0,0,0,10"/>
                 <WrapPanel x:Name="QuickPanel"/>
 
-                <TextBlock Text="RUTINAS DE UN CLIC" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Zinc500}" Margin="0,16,0,10"/>
+                <TextBlock Text="RUTINAS Y SKILLS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Zinc500}" Margin="0,16,0,10"/>
                 <WrapPanel x:Name="RecipePanel"/>
                 <TextBlock Text="Ctrl+F buscar &#183; Ctrl+Enter ejecutar &#183; F5 refrescar &#183; F1 ayuda &#183; clic derecho en una tarjeta para ejecutarla sola o ver su codigo"
                            FontSize="11" Foreground="{StaticResource Zinc700}" Margin="2,14,0,0" TextWrapping="Wrap"/>
@@ -4852,7 +4875,7 @@ $xaml = @'
                 <RowDefinition Height="Auto"/>
               </Grid.RowDefinitions>
 
-              <Border Grid.Row="0" Background="{StaticResource Zinc900}" BorderBrush="{StaticResource Zinc800}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+              <Border Grid.Row="0" Background="{DynamicResource Zinc900}" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -4861,7 +4884,7 @@ $xaml = @'
                   <StackPanel Grid.Column="0">
                     <TextBlock x:Name="ConTask" Text="Sin tareas en ejecucion" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
                     <TextBlock x:Name="ConStatus" Text="La consola muestra la salida de cada herramienta en vivo." Foreground="{StaticResource Zinc500}" FontSize="11.5" Margin="0,3,0,0"/>
-                    <ProgressBar x:Name="ConBar" Height="4" Maximum="100" Value="0" Foreground="{StaticResource AccentBlue}" Background="{StaticResource Zinc800}" BorderThickness="0" Margin="0,10,0,0"/>
+                    <ProgressBar x:Name="ConBar" Height="4" Maximum="100" Value="0" Foreground="{DynamicResource AccentBlue}" Background="{DynamicResource Zinc800}" BorderThickness="0" Margin="0,10,0,0"/>
                   </StackPanel>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Button x:Name="BtnConCancel" Style="{StaticResource GhostBtn}" Content="Detener" Margin="0,0,8,0" IsEnabled="False"/>
@@ -4871,7 +4894,7 @@ $xaml = @'
                 </Grid>
               </Border>
 
-              <Border Grid.Row="1" Background="#0B0B0E" BorderBrush="{StaticResource Zinc800}" BorderThickness="1" CornerRadius="10" Padding="4">
+              <Border Grid.Row="1" Background="#0B0B0E" BorderBrush="{DynamicResource Zinc800}" BorderThickness="1" CornerRadius="10" Padding="4">
                 <RichTextBox x:Name="Con" IsReadOnly="True" Background="Transparent" Foreground="#d4d4d8" BorderThickness="0"
                              FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled" Padding="12,10"/>
@@ -4882,11 +4905,11 @@ $xaml = @'
           </Grid>
 
           <!-- DOCK INFERIOR -->
-          <Border Grid.Row="2" Background="#E609090b" BorderBrush="{StaticResource Zinc800}" BorderThickness="0,1,0,0" Padding="26,0">
+          <Border Grid.Row="2" Background="#E609090b" BorderBrush="{DynamicResource Zinc800}" BorderThickness="0,1,0,0" Padding="26,0">
             <Grid>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <TextBlock Text="SELECCIONADAS" Foreground="{StaticResource Zinc500}" FontSize="10.5" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                <Border x:Name="CounterBadge" Background="{StaticResource Zinc800}" CornerRadius="12" Width="26" Height="24" Margin="0,0,18,0">
+                <Border x:Name="CounterBadge" Background="{DynamicResource Zinc800}" CornerRadius="12" Width="26" Height="24" Margin="0,0,18,0">
                   <TextBlock x:Name="TxtCounter" Text="0" Foreground="{StaticResource Zinc200}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <Button x:Name="BtnProfSave" Style="{StaticResource GhostBtn}" Content="Guardar perfil" Margin="0,0,8,0"/>
@@ -4898,7 +4921,7 @@ $xaml = @'
                 <Button x:Name="BtnExecute" Width="196" Height="44" IsEnabled="False" Cursor="Hand">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
-                      <Border x:Name="eb" Background="{StaticResource AccentBlue}" CornerRadius="11">
+                      <Border x:Name="eb" Background="{DynamicResource AccentBlue}" CornerRadius="11">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                           <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" Margin="0,0,10,0" Foreground="White" FontSize="15"/>
                           <TextBlock x:Name="et" Text="Ejecutar" FontWeight="Bold" Foreground="White" FontSize="14"/>
@@ -4909,7 +4932,7 @@ $xaml = @'
                           <Setter TargetName="eb" Property="Background" Value="{StaticResource AccentBlueHover}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                          <Setter TargetName="eb" Property="Background" Value="{StaticResource Zinc800}"/>
+                          <Setter TargetName="eb" Property="Background" Value="{DynamicResource Zinc800}"/>
                           <Setter TargetName="et" Property="Foreground" Value="{StaticResource Zinc500}"/>
                         </Trigger>
                       </ControlTemplate.Triggers>
@@ -5381,7 +5404,7 @@ function Start-BSRun($tools, $revert) {
     $modo = if ($revert) { "REVERSION" } else { "EJECUCION" }
     Emit ""
     Emit ("=" * 78) 'head'
-    Emit "  ToolboxBS v4 - $modo de $($Global:TotalTareas) tarea(s)" 'head'
+    Emit "  ToolboxBS 5.0 Preview - $modo de $($Global:TotalTareas) tarea(s)" 'head'
     Emit "  $(Get-Date -Format 'dddd dd/MM/yyyy HH:mm:ss')  |  $env:COMPUTERNAME  |  $env:USERNAME" 'dim'
     Emit "  Registro: $($Global:SesionLog)" 'dim'
     Emit ("=" * 78) 'head'
@@ -5420,9 +5443,10 @@ function Next-BSTask {
             else {
                 Start-Process $Global:PsExe -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$sf`""
             }
+            Write-BSActivity "Ventana abierta"
             Emit "[OK] Ventana lanzada." 'ok'
         }
-        catch { Emit "[X] No se pudo abrir la ventana: $($_.Exception.Message)" 'err' }
+        catch { Write-BSActivity "Error de apertura"; Emit "[X] No se pudo abrir la ventana: $($_.Exception.Message)" 'err' }
         # OJO con el orden de los argumentos: BeginInvoke([Action]{...}, 'Background')
         # se enlaza con la sobrecarga BeginInvoke(Delegate, params object[] args),
         # asi que 'Background' se pasaria COMO ARGUMENTO al delegado. Como el
@@ -5446,6 +5470,7 @@ function Next-BSTask {
             -NoNewWindow -PassThru -ErrorAction Stop
     }
     catch {
+        Write-BSActivity "Error de inicio"
         Emit "[X] No se pudo iniciar la tarea: $($_.Exception.Message)" 'err'
         $Global:Proc = $null
         # OJO con el orden de los argumentos: BeginInvoke([Action]{...}, 'Background')
@@ -5538,6 +5563,7 @@ $Global:TimerRun.Add_Tick({
             if ($Global:Pending) { Emit $Global:Pending; $Global:Pending = '' }
             Flush-Errors
             $ec = $Global:Proc.ExitCode
+            Write-BSActivity "Salida $ec"
             if ($ec -eq 0) { Emit "[OK] $($Global:TareaActual.Name): finalizada." 'ok' }
             else { Emit "[!] $($Global:TareaActual.Name): finalizo con codigo $ec." 'warn' }
             $Global:Proc = $null
@@ -5599,7 +5625,8 @@ function Update-Stats {
 
         $v = Get-Volume -DriveLetter $env:SystemDrive[0] -ErrorAction SilentlyContinue
         if ($v -and $v.Size -gt 0) {
-            $pd = [math]::Round((($v.Size - $v.SizeRemaining) / $v.Size) * 100, 0)
+            if (!$v.Size) { throw "Sin datos" }
+        $pd = [math]::Round((($v.Size - $v.SizeRemaining) / $v.Size) * 100, 0)
             (UI 'StDisk').Text = "$pd%"
             (UI 'BarDisk').Value = $pd
             (UI 'StDiskTxt').Text = "$(HumanUI $v.SizeRemaining) libres de $(HumanUI $v.Size)"
@@ -5684,7 +5711,238 @@ function Update-Bateria {
     catch { }
 }
 
+# Centro técnico. Los informes no incluyen salidas de consola ni claves.
+$script:Journal = Join-Path $Global:BSLogs 'actividad.jsonl'
+$script:SkillsDir = Join-Path $Global:BSRoot 'skills'
+$script:Prefs = Join-Path $Global:BSRoot 'tema.txt'
+$script:Themes = [ordered]@{
+    Oceano = @('#09121F','#111F31','#192A40','#263953','#3B82F6','#182D54','#172036')
+    Bosque = @('#071613','#102520','#193730','#23463C','#158572','#135344','#102822')
+    Amatista = @('#130F20','#21192E','#302342','#403254','#8657D7','#502D75','#261E42')
+    Grafito = @('#09090B','#18181B','#1F1F22','#27272A','#376CD5','#303846','#161920')
+}
+function Set-BSTheme($name) {
+    if (!$name -or !$script:Themes.Contains($name)) { $name = 'Oceano' }
+    $script:ThemeName = $name
+    $palette = $script:Themes[$name]
+    $keys = 'Zinc950','Zinc900','Zinc850','Zinc800','AccentBlue'
+    for ($i=0; $i -lt $keys.Count; $i++) {
+        $window.Resources[$keys[$i]] = [Windows.Media.BrushConverter]::new().ConvertFromString($palette[$i])
+    }
+    (UI 'ThemeStart').Color = $palette[5]
+    (UI 'ThemeEnd').Color = $palette[6]
+    (UI 'ThemeButton').Content = "Tema · $name"
+}
+function Show-BSNote($message) {
+    (UI 'DeskNote').Text = $message
+    (UI 'DeskNote').Visibility = 'Visible'
+}
+function Add-BSButton($panel,$key,$label,$action) {
+    $btn = New-Object Windows.Controls.Button
+    $btn.Content = $label
+    $btn.Style = $window.FindResource('GhostBtn')
+    $btn.Margin = '0,0,6,5'
+    $btn.Add_Click($action)
+    $window.RegisterName($key,$btn)
+    (UI $panel).Children.Add($btn) | Out-Null
+}
+function Get-BSScore($rows) {
+    $known = @($rows | Where-Object State -in @('ok','warn','err'))
+    if (!$known.Count) { return $null }
+    $points = 0
+    foreach ($row in $known) {
+        if ($row.State -eq 'ok') { $points += 100 }
+        elseif ($row.State -eq 'warn') { $points += 50 }
+    }
+    return [int][math]::Round($points / $known.Count)
+}
+function Get-BSReport([string]$client) {
+    $title = [Net.WebUtility]::HtmlEncode($client)
+    $labels = @{ok='Correcto';warn='Revisar';err='Atención';na='Sin datos'}
+    $lines = foreach ($item in $script:Checks) {
+        $name = [Net.WebUtility]::HtmlEncode($item.Name)
+        $detail = [Net.WebUtility]::HtmlEncode($item.Detail)
+        "<tr><td>$name</td><td class='$($item.State)'>$($labels[$item.State])</td><td>$detail</td></tr>"
+    }
+    return @"
+<!doctype html><html lang="es"><meta charset="utf-8"><title>ToolboxBS · Informe</title>
+<style>body{font:15px Segoe UI,sans-serif;color:#19283d;max-width:940px;margin:5% auto;padding:20px}header{border-top:6px solid #177970;padding-top:20px}b{color:#17655f}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #ccd5df;padding:13px 6px}tr{break-inside:avoid}.err{color:#ac2020}.warn{color:#854b00}.ok{color:#17655f}footer{margin-top:30px;font-size:13px}</style>
+<header>TOOLBOX BS &nbsp; / &nbsp; $script:CheckTime<h1>Diagnóstico de Windows</h1><h2>$title</h2></header>
+<p><b>Salud · $((UI 'Score').Text)</b> · $((UI 'Coverage').Text)</p>
+<table><thead><tr><th>Control</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>$($lines -join '')</tbody></table>
+<footer>Indicador orientativo. Correcto suma 100 puntos, revisar 50 y atención 0. El promedio excluye controles sin datos. Revisa las alertas antes de aplicar cambios.</footer></html>
+"@
+}
+function Write-BSActivity($status) {
+    try {
+        [pscustomobject]@{Date=(Get-Date -Format 'yyyy-MM-dd HH:mm:ss');Id=$Global:TareaActual.Id;Undo=$Global:ModoRevert;Status=$status} |
+            ConvertTo-Json -Compress | Add-Content -LiteralPath $script:Journal -Encoding UTF8 -ErrorAction Stop
+    } catch { Emit 'No se pudo escribir el historial.' 'warn' }
+}
+function Show-BSHistory {
+    $entries = @()
+    if (Test-Path -LiteralPath $script:Journal) {
+        foreach ($line in (Get-Content -LiteralPath $script:Journal -Tail 300 -Encoding UTF8)) {
+            try {
+                $record = ConvertFrom-Json -InputObject $line -ErrorAction Stop
+                $tool = $Global:ToolIndex[$record.Id]
+                if (!$tool) { continue }
+                $action = if ($record.Undo) { 'Reversión' } else { 'Ejecución' }
+                $entries += [pscustomobject]@{Tool=$tool;Undo=$record.Undo;Status=$record.Status;Label="$($record.Date)   ·   $action   ·   $($tool.Name)   ·   $($record.Status)"}
+            } catch { continue }
+        }
+    }
+    if (!$entries.Count) { Show-BSNote 'Todavía no hay tareas registradas.'; return }
+    [array]::Reverse($entries)
+    $view = [Windows.Markup.XamlReader]::Parse(@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Historial · ToolboxBS" Width="820" Height="470" WindowStartupLocation="CenterOwner" Background="#111827">
+<DockPanel Margin="20"><TextBlock DockPanel.Dock="Top" Foreground="White" TextWrapping="Wrap" Margin="0,0,0,12" Text="Últimas 300 tareas. Revertir aplica la acción inversa del catálogo. No restaura una copia exacta del estado anterior."/>
+<Button DockPanel.Dock="Bottom" Name="Undo" Content="Revisar reversión" IsEnabled="False" Padding="12,8" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+<ListBox Name="Events" Background="#19263B" Foreground="White" DisplayMemberPath="Label"/></DockPanel></Window>
+"@)
+    $view.Owner = $window
+    $events = $view.FindName('Events')
+    $events.ItemsSource = $entries
+    $events.Add_SelectionChanged({
+        $chosen = $this.SelectedItem
+        $view.FindName('Undo').IsEnabled = ($chosen.Tool.Revert -and !$chosen.Undo -and $chosen.Status -eq 'Salida 0')
+    })
+    $view.FindName('Undo').Add_Click({ $view.DialogResult = $true })
+    if ($view.ShowDialog()) { Start-BSRun @($events.SelectedItem.Tool) $true }
+}
+function ConvertTo-BSSkill($json) {
+    $skill = ConvertFrom-Json -InputObject $json -ErrorAction Stop
+    if ($skill -is [array] -or $skill.nombre -isnot [string] -or $skill.nombre -notmatch '^[\p{L}\d ._-]{1,36}$' -or $skill.ids -isnot [array] -or $skill.ids.Count -notin (1..20)) { throw 'Formato incorrecto' }
+    $ids = @()
+    foreach ($id in $skill.ids) {
+        if ($id -isnot [string] -or !$Global:ToolIndex.ContainsKey($id) -or $id -in $ids) { throw 'ID desconocido o repetido' }
+        $ids += $id
+    }
+    return [pscustomobject]@{Nombre=$skill.nombre;Desc='Skill local';Ids=$ids;Icon='E8B7';Color='AccentCyan'}
+}
+Add-BSButton DeskActions RefreshDesk 'Actualizar diagnóstico' { Update-Stats; Update-Health }
+Add-BSButton DeskActions Technician 'Informe técnico' {
+    try {
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $client = [Microsoft.VisualBasic.Interaction]::InputBox('Cliente o referencia opcional','Informe técnico')
+        $save = New-Object Microsoft.Win32.SaveFileDialog
+        $save.InitialDirectory = $Global:BSRep
+        $save.Filter = 'Informe HTML|*.html'
+        $save.FileName = 'Diagnostico-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.html'
+        if ($save.ShowDialog($window)) {
+            Get-BSReport $client | Set-Content -LiteralPath $save.FileName -Encoding UTF8 -ErrorAction Stop
+            Show-BSNote "Informe guardado en $($save.FileName). Ábrelo en el navegador para imprimir o guardar como PDF."
+        }
+    } catch { Show-BSNote $_.Exception.Message }
+}
+Add-BSButton DeskActions HistoryDesk 'Historial' { Show-BSHistory }
+Add-BSButton DeskOptions ThemeButton 'Tema' {
+    $names = @($script:Themes.Keys)
+    Set-BSTheme $names[([array]::IndexOf($names,$script:ThemeName)+1) % $names.Count]
+    try { $script:ThemeName | Set-Content -LiteralPath $script:Prefs -ErrorAction Stop } catch { Show-BSNote 'Tema aplicado solo para esta sesión.' }
+}
+Set-BSTheme (Get-Content -LiteralPath $script:Prefs -ErrorAction SilentlyContinue -TotalCount 1)
+Add-BSButton DeskOptions OpenSkills 'Mis skills' {
+    try {
+        [IO.Directory]::CreateDirectory($script:SkillsDir) | Out-Null
+        Start-Process explorer.exe -ArgumentList ('"'+$script:SkillsDir+'"')
+        Show-BSNote 'Guarda archivos JSON con nombre e ids en esta carpeta y reinicia ToolboxBS para verlos en Rutinas.'
+    } catch { Show-BSNote $_.Exception.Message }
+}
+if (!$SelfTest -and (Test-Path -LiteralPath $script:SkillsDir)) {
+    foreach ($file in (Get-ChildItem -LiteralPath $script:SkillsDir -File -Filter '*.json' | Select-Object -First 50)) {
+        try {
+            if ($file.Length -gt 8192) { throw 'Archivo demasiado grande' }
+            $custom = ConvertTo-BSSkill (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8)
+            if ($custom.Nombre -in $Global:Recetas.Nombre) { throw 'Nombre repetido' }
+            $Global:Recetas += $custom
+        } catch { Show-BSNote "Skill omitida · $($file.Name) · $($_.Exception.Message)" }
+    }
+}
+
+# Consulta opcional de versiones estables. No ejecuta descargas.
+$script:AutoFile = Join-Path $Global:BSRoot 'buscar-actualizaciones.txt'
+$script:ReleaseApi = 'https://api.github.com/repos/BrandonSepulveda/ToolboxBS/releases/latest'
+function Get-BSUpdate($release) {
+    if ($release.draft -or $release.prerelease -or $release.tag_name -cnotmatch '^v?\d+\.\d+(\.\d+)?$') { return }
+    $version = [version]($release.tag_name -replace '^v','')
+    if ($version -lt [version]'5.0') { return }
+    $asset = $release.assets | Where-Object name -ceq 'ToolboxBS-Setup.exe' | Select-Object -First 1
+    $url = "https://github.com/BrandonSepulveda/ToolboxBS/releases/download/$($release.tag_name)/ToolboxBS-Setup.exe"
+    if ($asset.browser_download_url -cne $url -or $asset.digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'La versión no ofrece un instalador verificable.' }
+    return $asset
+}
+function Test-BSDownload([byte[]]$data,[string]$digest) {
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { return ('sha256:' + [BitConverter]::ToString($hash.ComputeHash($data)).Replace('-','')) -eq $digest }
+    finally { $hash.Dispose() }
+}
+function Start-BSCheck {
+    if ($script:Request) { return }
+    try {
+        Add-Type -AssemblyName System.Net.Http
+        $script:Http = New-Object System.Net.Http.HttpClient
+        $script:Http.Timeout = [timespan]::FromSeconds(25)
+        $script:Http.MaxResponseContentBufferSize = 16MB
+        $script:Http.DefaultRequestHeaders.UserAgent.ParseAdd('ToolboxBS/5.0')
+        $script:Asset = $null
+        $script:Request = $script:Http.GetStringAsync($script:ReleaseApi)
+        Show-BSNote 'Consultando versiones en GitHub…'
+        $script:CheckTimer.Start()
+    } catch { Show-BSNote $_.Exception.Message }
+}
+$script:CheckTimer = New-Object Windows.Threading.DispatcherTimer
+$script:CheckTimer.Interval = [timespan]::FromMilliseconds(400)
+$script:CheckTimer.Add_Tick({
+    if (!$script:Request.IsCompleted) { return }
+    $script:CheckTimer.Stop()
+    try {
+        if (!$script:Asset) {
+            $release = ConvertFrom-Json -InputObject $script:Request.GetAwaiter().GetResult() -ErrorAction Stop
+            $script:Asset = Get-BSUpdate $release
+            if (!$script:Asset) { Show-BSNote 'No hay una versión estable posterior disponible.'; return }
+            $script:Request = $script:Http.GetByteArrayAsync($script:Asset.browser_download_url)
+            Show-BSNote "Descargando $($release.tag_name) para comprobar su integridad…"
+            $script:CheckTimer.Start()
+        } else {
+            $bytes = $script:Request.GetAwaiter().GetResult()
+            if (!(Test-BSDownload $bytes $script:Asset.digest)) { throw 'Descarga descartada. El SHA-256 no coincide.' }
+            $save = New-Object Microsoft.Win32.SaveFileDialog
+            $save.FileName = 'ToolboxBS-Setup.exe'
+            $save.Filter = 'Instalador|*.exe'
+            if ($save.ShowDialog($window)) {
+                [IO.File]::WriteAllBytes($save.FileName,$bytes)
+                Show-BSNote "SHA-256 verificado. Cierra ToolboxBS y abre $($save.FileName) para instalar."
+            } else { Show-BSNote 'Actualización cancelada.' }
+        }
+    } catch { Show-BSNote "No se pudo actualizar. $($_.Exception.Message)" }
+    finally {
+        if (!$script:CheckTimer.IsEnabled) {
+            $script:Request = $null
+            $script:Http.Dispose()
+        }
+    }
+})
+Add-BSButton DeskOptions CheckRelease 'Buscar versión' { Start-BSCheck }
+Add-BSButton DeskOptions AutoRelease 'Al iniciar · No' {
+    try {
+        $enable = (UI 'AutoRelease').Content -eq 'Al iniciar · No'
+        $enable | Set-Content -LiteralPath $script:AutoFile -ErrorAction Stop
+        (UI 'AutoRelease').Content = if ($enable) { 'Al iniciar · Sí' } else { 'Al iniciar · No' }
+    } catch { Show-BSNote $_.Exception.Message }
+}
+(UI 'AutoRelease').ToolTip = 'Consultar GitHub y descargar una nueva versión al iniciar. Tú decides si la guardas e instalas.'
+if ((Get-Content -LiteralPath $script:AutoFile -ErrorAction SilentlyContinue -TotalCount 1) -eq 'True') {
+    (UI 'AutoRelease').Content = 'Al iniciar · Sí'
+    if (!$SelfTest -and !$Shot) { $window.Add_ContentRendered({ Start-BSCheck }) }
+}
+$window.Add_Closed({
+    $script:CheckTimer.Stop()
+    if ($script:Http) { $script:Http.Dispose() }
+})
+
 function Add-HealthRow($estado, $titulo, $detalle) {
+    $script:Checks += [pscustomobject]@{State=$estado;Name=$titulo;Detail=$detalle}
     $g = New-Object System.Windows.Controls.Grid
     $g.Margin = '0,0,0,9'
     $c1 = New-Object System.Windows.Controls.ColumnDefinition; $c1.Width = 'Auto'
@@ -5716,6 +5974,8 @@ function Add-HealthRow($estado, $titulo, $detalle) {
 
 function Update-Health {
     $HealthPanel.Children.Clear()
+    $script:Checks = @()
+    $script:CheckTime = Get-Date -Format "yyyy-MM-dd HH:mm"
 
     # Activacion
     try {
@@ -5739,22 +5999,24 @@ function Update-Health {
     # Firewall
     try {
         $fw = Get-NetFirewallProfile -ErrorAction SilentlyContinue
+        if (@($fw).Count -lt 3) { throw "Sin datos" }
         $off = @($fw | Where-Object { -not $_.Enabled })
         if ($off.Count -eq 0) { Add-HealthRow 'ok' 'Firewall' 'Los tres perfiles activos' }
         else { Add-HealthRow 'err' 'Firewall' "Desactivado en: $(($off.Name) -join ', ')" }
     }
-    catch { }
+    catch { Add-HealthRow 'na' 'Firewall' 'Sin datos' }
 
     # Parches
     try {
         $hf = Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending | Select-Object -First 1
+        if (!$hf.InstalledOn) { throw "Sin datos" }
         if ($hf.InstalledOn) {
             $dias = ((Get-Date) - $hf.InstalledOn).Days
             $e = if ($dias -gt 60) { 'err' } elseif ($dias -gt 35) { 'warn' } else { 'ok' }
             Add-HealthRow $e 'Actualizaciones' "$($hf.HotFixID) instalado hace $dias dia(s)"
         }
     }
-    catch { }
+    catch { Add-HealthRow 'na' 'Actualizaciones' 'Sin datos' }
 
     # Espacio
     try {
@@ -5763,15 +6025,17 @@ function Update-Health {
         $e = if ($pd -gt 90) { 'err' } elseif ($pd -gt 78) { 'warn' } else { 'ok' }
         Add-HealthRow $e "Espacio en $env:SystemDrive" "$(HumanUI $v.SizeRemaining) libres  -  $pd% ocupado"
     }
-    catch { }
+    catch { Add-HealthRow 'na' 'Espacio en disco' 'Sin datos' }
 
     # Salud de discos
     try {
-        $mal = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.HealthStatus -ne 'Healthy' })
+        $drives = @(Get-PhysicalDisk -ErrorAction Stop)
+        if (!$drives.Count) { throw "Sin datos" }
+        $mal = @($drives | Where-Object { $_.HealthStatus -ne 'Healthy' })
         if ($mal.Count -gt 0) { Add-HealthRow 'err' 'Salud de discos' "En riesgo: $(($mal.FriendlyName) -join ', ')" }
-        else { Add-HealthRow 'ok' 'Salud de discos' "$(@(Get-PhysicalDisk -ErrorAction SilentlyContinue).Count) disco(s) en buen estado" }
+        else { Add-HealthRow 'ok' 'Salud de discos' "$($drives.Count) disco(s) en buen estado" }
     }
-    catch { }
+    catch { Add-HealthRow 'na' 'Salud de discos' 'Sin datos' }
 
     # Punto de restauracion
     try {
@@ -5784,7 +6048,7 @@ function Update-Health {
         }
         else { Add-HealthRow 'warn' 'Punto de restauracion' 'No hay ninguno: crea uno antes de tocar el sistema' }
     }
-    catch { Add-HealthRow 'warn' 'Punto de restauracion' 'Proteccion del sistema desactivada' }
+    catch { Add-HealthRow 'na' 'Punto de restauracion' 'Sin datos' }
 
     # Reinicio pendiente
     $pend = $false
@@ -5794,6 +6058,13 @@ function Update-Health {
     }
     if ($pend) { Add-HealthRow 'warn' 'Reinicio pendiente' 'Hay cambios que requieren reiniciar el equipo' }
     else { Add-HealthRow 'ok' 'Reinicio pendiente' 'Ninguno' }
+    $value = Get-BSScore $script:Checks
+    $known = @($script:Checks | Where-Object State -ne 'na').Count
+    (UI 'Coverage').Text = "$known de $($script:Checks.Count) controles"
+    (UI 'Score').Text = if ($known -lt 4) { 'Sin datos' } else { "$value / 100" }
+    (UI 'HealthBar').Value = if ($known -lt 4) { 0 } else { $value }
+    (UI 'Score').ToolTip = 'Promedio orientativo. Correcto 100, aviso 50 y alerta 0. Mínimo cuatro controles disponibles.'
+
 }
 
 # --- Accesos directos del dashboard ---
@@ -5810,7 +6081,7 @@ function New-QuickButton($texto, $iconHex, $colorKey, $accion) {
   <ControlTemplate.Triggers>
     <Trigger Property="IsMouseOver" Value="True">
       <Setter TargetName="b" Property="Background" Value="#1f1f22"/>
-      <Setter TargetName="b" Property="BorderBrush" Value="#71717a"/>
+      <Setter TargetName="b" Property="BorderBrush" Value="#A0A9BA"/>
     </Trigger>
   </ControlTemplate.Triggers>
 </ControlTemplate>
@@ -6024,7 +6295,7 @@ $window.Add_Closing({
 Update-Stats
 Update-Health
 Show-View 'dash'
-Write-Con "ToolboxBS v4 listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
+Write-Con "ToolboxBS 5.0 Preview listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
 Write-Con "La salida de cada tarea aparece aqui en vivo y se guarda en Documentos\ToolboxBS\logs." 'dim'
 
 if ($Shot) {
@@ -6056,6 +6327,23 @@ if ($SelfTest) {
     }
     # --- Prueba funcional: simula los clics reales ---
     $fallos = @()
+    foreach ($routine in $Global:Recetas) {
+        foreach ($ref in $routine.Ids) {
+            if (!$Global:ToolIndex.ContainsKey($ref)) { $fallos += "Rutina incompleta $ref" }
+        }
+    }
+    $digest = 'sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+    if (!(Test-BSDownload @(97,98,99) $digest) -or (Test-BSDownload @(97,99) $digest)) { $fallos += 'SHA256' }
+    $demo = @{tag_name='v5.1';assets=@(@{name='ToolboxBS-Setup.exe';digest=$digest;browser_download_url='https://github.com/BrandonSepulveda/ToolboxBS/releases/download/v5.1/ToolboxBS-Setup.exe'})}
+    if (!(Get-BSUpdate $demo)) { $fallos += 'Versión de prueba' }
+    $demo.assets[0].browser_download_url = 'https://example.org/'
+    try { Get-BSUpdate $demo; $fallos += 'URL ajena' } catch {}
+    if ((Get-BSScore @(@{State='ok'},@{State='warn'},@{State='err'},@{State='na'})) -ne 50) { $fallos += 'Puntuación' }
+    if ((Get-BSReport '<cliente>') -notmatch '&lt;cliente&gt;') { $fallos += 'Escape HTML' }
+    if ((ConvertTo-BSSkill '{"nombre":"Red","ids":["net-info"]}').Ids.Count -ne 1) { $fallos += 'Skill válida' }
+    try { ConvertTo-BSSkill '{"nombre":"Red","ids":["inventada"]}'; $fallos += 'Skill inválida' } catch {}
+    foreach ($name in $script:Themes.Keys) { Set-BSTheme $name }
+    if ($script:Checks.Count -ne 8) { $fallos += 'Cobertura de diagnóstico' }
     $clickEvt = { New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent) }
 
     foreach ($k in @('clean', 'sec', 'dash', 'console', 'repair')) {
