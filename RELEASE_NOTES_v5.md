@@ -1,4 +1,11 @@
-# ToolboxBS 5.0
+# ToolboxBS 5.0.2
+
+## Corrección de RAMMap
+
+- La extracción usa el módulo de archivos del PowerShell que ejecuta la tarea, incluso si otra versión ya había cargado un módulo incompatible.
+- La herramienta comprueba la firma de Microsoft y elige el ejecutable para x86, x64 o ARM64 en una carpeta temporal nueva.
+- Solo solicita vaciar la lista de espera. El uso total de memoria puede no variar.
+- Un fallo de descarga, extracción, verificación o ejecución detiene la tarea y se refleja en el resumen. Cierra las sesiones anteriores y vuelve a abrir ToolboxBS para aplicar la corrección.
 
 [Web](https://brandonsepulveda.github.io/ToolboxBSweb.html) · [Guía](https://brandonsepulveda.github.io/Documentacion.html)
 
