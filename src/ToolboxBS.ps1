@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     ToolboxBS v4 - Enterprise / La navaja suiza de Windows
 .DESCRIPTION
@@ -4741,7 +4741,7 @@ $xaml = @'
                   </Grid.ColumnDefinitions>
                   <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{StaticResource Zinc500}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                   <Grid Grid.Column="1">
-                    <TextBlock x:Name="SearchHint" Text="Buscar en todas las herramientas... (Ctrl+F)" Foreground="{StaticResource Zinc700}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="SearchHint" Text="Síntoma, herramienta o seleccionadas (Ctrl+F)" Foreground="{StaticResource Zinc700}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <TextBox x:Name="SearchInput" Background="Transparent" Foreground="{StaticResource Zinc200}" BorderThickness="0" FontSize="12.5"
                              VerticalContentAlignment="Center" CaretBrush="{StaticResource AccentBlue}"/>
                   </Grid>
@@ -4815,6 +4815,8 @@ $xaml = @'
                   <StackPanel x:Name="HealthPanel"/>
                 </Border>
 
+                <TextBlock Text="¿QUÉ PROBLEMA TIENES?    ·    Ver sugerencias" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Zinc200}" Margin="0,0,0,10"/>
+                <WrapPanel x:Name="Symptoms" Margin="0,0,0,12"/>
                 <TextBlock Text="ACCESOS DIRECTOS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Zinc500}" Margin="0,0,0,10"/>
                 <WrapPanel x:Name="QuickPanel"/>
 
@@ -4832,7 +4834,7 @@ $xaml = @'
                 <RowDefinition Height="*"/>
               </Grid.RowDefinitions>
               <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="26,14,26,10">
-                <Button x:Name="BtnSelAll" Style="{StaticResource GhostBtn}" Content="Seleccionar todo" Margin="0,0,8,0"/>
+                <Button x:Name="BtnSelAll" Style="{StaticResource GhostBtn}" Content="Marcar visibles" Margin="0,0,8,0"/>
                 <Button x:Name="BtnSelNone" Style="{StaticResource GhostBtn}" Content="Limpiar seleccion" Margin="0,0,8,0"/>
                 <Button x:Name="BtnRevert" Style="{StaticResource GhostBtn}" Content="Revertir seleccionados" Margin="0,0,8,0"/>
                 <TextBlock x:Name="LblCount" Text="" Foreground="{StaticResource Zinc500}" FontSize="11.5" VerticalAlignment="Center" Margin="6,0,0,0"/>
@@ -4992,8 +4994,8 @@ function New-NavButton($key, $texto, $sub, $iconHex, $colorKey) {
     $sp.Children.Add($tx) | Out-Null
     $sp.Children.Add($cnt) | Out-Null
     $b.Content = $sp
-    $destino = $key
-    $b.Add_Click({ Show-View $destino }.GetNewClosure())
+    $b.Tag = $key
+    $b.Add_Click({ $SearchInput.Clear(); Show-View $this.Tag })
     $Global:NavBtns[$key] = $b
     return $b
 }
@@ -5039,22 +5041,25 @@ function New-ToolCard($t) {
     $menu = New-Object System.Windows.Controls.ContextMenu
     $m1 = New-Object System.Windows.Controls.MenuItem
     $m1.Header = 'Ejecutar solo esta'
-    $m1.Add_Click({ Start-BSRun @($Global:ToolIndex[$tid]) $false }.GetNewClosure())
+    $m1.Tag = $tid
+    $m1.Add_Click({ Start-BSRun @($Global:ToolIndex[$this.Tag]) $false })
     $menu.Items.Add($m1) | Out-Null
     if ($t.Revert) {
         $m2 = New-Object System.Windows.Controls.MenuItem
         $m2.Header = 'Revertir este cambio'
-        $m2.Add_Click({ Start-BSRun @($Global:ToolIndex[$tid]) $true }.GetNewClosure())
+        $m2.Tag = $tid
+    $m2.Add_Click({ Start-BSRun @($Global:ToolIndex[$this.Tag]) $true })
         $menu.Items.Add($m2) | Out-Null
     }
     $m3 = New-Object System.Windows.Controls.MenuItem
     $m3.Header = 'Ver el codigo que ejecuta'
+    $m3.Tag = $tid
     $m3.Add_Click({
-            $tt = $Global:ToolIndex[$tid]
+            $tt = $Global:ToolIndex[$this.Tag]
             $f = Join-Path $Global:BSTmp ("ver_" + $tt.Id + ".ps1")
             ($Global:Prelude + "`r`n`r`n# ===== " + $tt.Name + " =====`r`n" + $tt.Code) | Set-Content $f -Encoding UTF8
             Start-Process notepad.exe $f
-        }.GetNewClosure())
+        })
     $menu.Items.Add($m3) | Out-Null
     $cb.ContextMenu = $menu
 
@@ -5072,26 +5077,79 @@ foreach ($t in $Global:Catalog) {
 # ============================================================================
 # 11. FILTRO Y CONTADOR
 # ============================================================================
+function ConvertTo-BSText([string]$value) {
+    return ($value.ToLowerInvariant().Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '' -replace '[^a-z0-9]+',' ').Trim()
+}
+
+# Las consultas solo apuntan a herramientas del catalogo.
+$script:Symptoms = [ordered]@{
+    'Sin internet' = @('net-info','net-adapters','net-wifi-report','net-trace')
+    'PC lento' = @('info-temps','info-disks','info-boot-history','perf-startup')
+    'Poco espacio' = @('info-disks','clean-temp')
+    'Sin sonido' = @('repair-audio')
+    'No imprime' = @('repair-print')
+    'Bateria' = @('repair-battery')
+    'Windows falla' = @('repair-sfc-dism','info-updates-history')
+}
+$script:Aliases = @{
+    'no tengo internet'='Sin internet'
+    'no hay internet'='Sin internet'
+    'wifi no funciona'='Sin internet'
+    'mi pc esta lento'='PC lento'
+    'va lento'='PC lento'
+    'disco lleno'='Poco espacio'
+    'liberar espacio'='Poco espacio'
+    'no se escucha'='Sin sonido'
+    'impresora no funciona'='No imprime'
+}
+$script:SearchIndex = @{}
+foreach ($tool in $Global:Catalog) {
+    $script:SearchIndex[$tool.Id] = ConvertTo-BSText "$($tool.Name) $($tool.Desc) $($tool.Id)"
+}
+foreach ($label in $script:Symptoms.Keys) {
+    $button = New-Object System.Windows.Controls.Button
+    $button.Style = $window.FindResource('GhostBtn')
+    $button.Content = $label
+    $button.Margin = '0,0,8,8'
+    $button.Add_Click({
+        $SearchInput.Text = $this.Content
+        Show-View 'repair'
+        $SearchInput.Focus() | Out-Null
+        $SearchInput.SelectAll()
+    })
+    (UI 'Symptoms').Children.Add($button) | Out-Null
+}
+
 function Apply-Filter {
-    $q = $SearchInput.Text
-    if ($q) { $q = $q.Trim().ToLower() }
-    $SearchHint.Visibility = if ($q) { 'Collapsed' } else { 'Visible' }
-    $BtnSearchClear.Visibility = if ($q) { 'Visible' } else { 'Collapsed' }
+    $raw = $SearchInput.Text.Trim()
+    $q = ConvertTo-BSText $raw
+    if ($script:Aliases.ContainsKey($q)) { $q = $script:Aliases[$q] }
+    $suggestions = $script:Symptoms[$q]
+    $terms = $q -split ' '
+    $SearchHint.Visibility = if ($raw) { 'Collapsed' } else { 'Visible' }
+    $BtnSearchClear.Visibility = if ($raw) { 'Visible' } else { 'Collapsed' }
     $vis = 0
     foreach ($c in $Global:Cards) {
         $t = $Global:ToolIndex[$c.Uid]
-        $okCat = ($q -and $q.Length -ge 2) -or ($t.Cat -eq $Global:CurCat)
-        $okTxt = $true
-        if ($q -and $q.Length -ge 1) {
-            $okTxt = ($t.Name.ToLower().Contains($q)) -or ($t.Desc.ToLower().Contains($q)) -or ($t.Id.ToLower().Contains($q))
+        $match = $t.Cat -eq $Global:CurCat
+        if ($suggestions) { $match = $suggestions -contains $t.Id }
+        elseif ($raw) {
+            $match = [bool]$q
+            foreach ($term in $terms) {
+                if ($term -eq 'reversible') { $match = [bool]$t.Revert }
+                elseif ($term -eq 'seleccionadas') { $match = $c.IsChecked }
+                else { $match = $script:SearchIndex[$t.Id].Contains($term) }
+                if (-not $match) { break }
+            }
         }
-        if ($okCat -and $okTxt) { $c.Visibility = 'Visible'; $vis++ } else { $c.Visibility = 'Collapsed' }
+        if ($match) { $c.Visibility = 'Visible'; $vis++ } else { $c.Visibility = 'Collapsed' }
     }
-    if ($q -and $q.Length -ge 2) { $LblCount.Text = "$vis resultados en todo el catalogo" }
-    else { $LblCount.Text = "$vis herramientas" }
+    $LblCount.Text = if (!$vis) { 'Sin resultados' } elseif ($suggestions) { "$vis sugerencias" } else { "$vis herramientas" }
+    if ($raw) { $LblTitle.Text = if ($raw.Length -gt 21) { "Resultados" } else { $raw }; $LblSub.Text = 'Busqueda global' }
+    else { $category = $Global:Cats | Where-Object Key -eq $Global:CurCat; $LblTitle.Text = $category.Nombre; $LblSub.Text = $category.Sub }
 }
-
 function Update-Counter {
+    if ($SearchInput.Text -match '\bseleccionadas\b' -and $ViewGrid.Visibility -eq 'Visible') { Apply-Filter }
     $n = @($Global:Cards | Where-Object { $_.IsChecked }).Count
     $TxtCounter.Text = "$n"
     if ($n -gt 0) {
@@ -5231,6 +5289,53 @@ function Emit($texto, $tipo) {
     Log-Sesion $texto
 }
 
+function Get-BSPlan($items, $restore) {
+    $seen = @{}
+    if ($restore) { $items = @($Global:ToolIndex['repair-restore-point']) + @($items) }
+    foreach ($item in $items) {
+        if ($item -and !$seen.ContainsKey($item.Id)) {
+            $seen[$item.Id] = $true
+            $item
+        }
+    }
+}
+
+function New-BSReview($items, $undo) {
+    $dialog = [Windows.Markup.XamlReader]::Parse(@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="ToolboxBS · Revisar plan" Width="660" Height="510" MinWidth="440" MinHeight="320"
+ Background="#101014" Foreground="White" WindowStartupLocation="CenterOwner">
+ <DockPanel Margin="24">
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock Name="Heading" FontSize="23" FontWeight="SemiBold"/>
+   <TextBlock Text="Incluye acciones de otras vistas si quedaron marcadas. Revisa la lista completa." TextWrapping="Wrap" Foreground="#BDBDC8" Margin="0,8,0,16"/>
+  </StackPanel>
+  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+   <Button IsCancel="True" IsDefault="True" Content="Cancelar" Padding="18,8" Margin="0,0,12,0"/>
+   <Button Name="Accept" Background="#245AD4" Foreground="White" BorderThickness="0" Padding="18,8"/>
+  </StackPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Rows"/></ScrollViewer>
+ </DockPanel>
+</Window>
+"@)
+    $verb = if ($undo) { 'Revertir' } else { 'Ejecutar' }
+    $dialog.FindName('Heading').Text = "$verb · $($items.Count) acciones"
+    $accept = $dialog.FindName('Accept')
+    $accept.Content = "$verb ahora"
+    $accept.Add_Click({ [Windows.Window]::GetWindow($this).DialogResult = $true })
+    foreach ($item in $items) {
+        $row = New-Object Windows.Controls.TextBlock
+        $row.TextWrapping = 'Wrap'
+        $row.Margin = '0,6,12,12'
+        $row.FontSize = 14
+        $status = if ($undo) { 'Reversión' } elseif ($item.Revert) { 'Con reversión' } else { 'Sin reversión integrada' }
+        if ($item.Risk -eq 'danger') { $status = "RIESGO ALTO · $status"; $row.Foreground = 'Orange' }
+        $row.Text = "$($item.Name)  ·  $status" + [Environment]::NewLine + $item.Desc
+        $dialog.FindName('Rows').Children.Add($row) | Out-Null
+    }
+    return $dialog
+}
+
 function Start-BSRun($tools, $revert) {
     if ($Global:Running) {
         [System.Windows.MessageBox]::Show("Ya hay una ejecucion en curso. Espera a que termine o pulsa Detener.", "ToolboxBS", 'OK', 'Warning') | Out-Null
@@ -5243,6 +5348,11 @@ function Start-BSRun($tools, $revert) {
         $tools = @($tools | Where-Object { $_.Revert })
         if ($tools.Count -eq 0) { return }
     }
+
+    $tools = @(Get-BSPlan $tools ($ChkRestore.IsChecked -and -not $revert))
+    $review = New-BSReview $tools $revert
+    $review.Owner = $window
+    if ($review.ShowDialog() -ne $true) { return }
 
     # Confirmacion para herramientas de riesgo
     $peligrosas = @($tools | Where-Object { $_.Risk -eq 'danger' -and -not $revert })
@@ -5259,9 +5369,6 @@ function Start-BSRun($tools, $revert) {
     $Global:Inicio = Get-Date
     $Global:Cola.Clear()
 
-    if ($ChkRestore.IsChecked -and -not $revert) {
-        $Global:Cola.Enqueue($Global:ToolIndex['repair-restore-point'])
-    }
     foreach ($t in $tools) { $Global:Cola.Enqueue($t) }
 
     $Global:TotalTareas = $Global:Cola.Count
@@ -5457,9 +5564,13 @@ function HumanUI([double]$b) {
 }
 
 $DashHello.Text = "Hola, $env:USERNAME"
-$DashSub.Text = "$((Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).Manufacturer) $((Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).Model)  -  $env:COMPUTERNAME  -  $($Global:Catalog.Count) herramientas disponibles"
-(UI 'StCpuName').Text = (Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name
-
+$machine = $env:COMPUTERNAME
+try {
+    $systemInfo = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+    $machine = "$($systemInfo.Manufacturer) $($systemInfo.Model)  ·  $machine"
+    (UI 'StCpuName').Text = (Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1).Name
+} catch { (UI 'StCpuName').Text = 'Procesador no disponible' }
+$DashSub.Text = "$machine  ·  $($Global:Catalog.Count) herramientas disponibles"
 $Global:CpuCounter = $null
 try { $Global:CpuCounter = New-Object System.Diagnostics.PerformanceCounter("Processor", "% Processor Time", "_Total"); $null = $Global:CpuCounter.NextValue() } catch { }
 
@@ -5717,8 +5828,7 @@ function New-QuickButton($texto, $iconHex, $colorKey, $accion) {
     $sp.Children.Add($ic) | Out-Null
     $sp.Children.Add($tx) | Out-Null
     $b.Content = $sp
-    $cmd = $accion
-    $b.Add_Click({ try { Start-Process $cmd } catch { [System.Windows.MessageBox]::Show("No se pudo abrir: $cmd", "ToolboxBS", 'OK', 'Warning') | Out-Null } }.GetNewClosure())
+    $b.Add_Click({ try { Start-Process $this.Tag } catch { [System.Windows.MessageBox]::Show("No se pudo abrir: $($this.Tag)", "ToolboxBS", 'OK', 'Warning') | Out-Null } })
     return $b
 }
 
@@ -5772,18 +5882,18 @@ function New-RecipeButton($r) {
     $g.Children.Add($ic) | Out-Null
     $g.Children.Add($st) | Out-Null
     $b.Content = $g
-    $nombreReceta = $r.Nombre
+    $b.Tag = $r
     $b.Add_Click({
-            $r = $Global:Recetas | Where-Object Nombre -eq $nombreReceta
+            $r = $this.Tag
             foreach ($c in $Global:Cards) { $c.IsChecked = ($r.Ids -contains $c.Uid) }
             $faltan = @($r.Ids | Where-Object { -not $Global:ToolIndex.ContainsKey($_) })
             $primera = $Global:ToolIndex[$r.Ids[0]]
-            if ($primera) { Show-View $primera.Cat }
+            if ($primera) { Show-View $primera.Cat; $SearchInput.Text = 'seleccionadas' }
             Update-Counter
             $msg = "Rutina '$($r.Nombre)': $(@($Global:Cards | Where-Object IsChecked).Count) herramientas seleccionadas.`n`nRevisa la seleccion y pulsa Ejecutar."
             if ($faltan.Count) { $msg += "`n`n(No encontradas: $($faltan -join ', '))" }
             [System.Windows.MessageBox]::Show($msg, "ToolboxBS", 'OK', 'Information') | Out-Null
-        }.GetNewClosure())
+        })
     return $b
 }
 foreach ($r in $Global:Recetas) { $RecipePanel.Children.Add((New-RecipeButton $r)) | Out-Null }
@@ -5954,6 +6064,20 @@ if ($SelfTest) {
     }
     if ($ViewGrid.Visibility -ne 'Visible') { $fallos += "la cuadricula no quedo visible tras navegar a 'repair'" }
 
+    foreach ($label in $script:Symptoms.Keys) {
+        foreach ($id in $script:Symptoms[$label]) {
+            if (!$Global:ToolIndex.ContainsKey($id)) { $fallos += "Falta $id" }
+        }
+    }
+    (UI 'Symptoms').Children[0].RaiseEvent((& $clickEvt))
+    if ($SearchInput.Text -ne 'Sin internet') { $fallos += 'Botón de síntomas' }
+    $SearchInput.Text = 'NO TÉNGO INTERNET'
+    $visible = @($Global:Cards | Where-Object Visibility -eq 'Visible')
+    if ($visible.Count -ne 4 -or $TxtCounter.Text -ne '0') { $fallos += 'Sugerencias de red' }
+    $plan = @(Get-BSPlan @($Global:ToolIndex['net-info'],$Global:ToolIndex['repair-restore-point']) $true)
+    $preview = New-BSReview $plan $false
+    if ($preview.FindName('Rows').Children.Count -ne 2 -or $plan[0].Id -ne 'repair-restore-point') { $fallos += 'Plan de restauración' }
+    $preview.Close()
     $SearchInput.Text = 'defender'
     $vis = @($Global:Cards | Where-Object { $_.Visibility -eq 'Visible' }).Count
     if ($vis -lt 1) { $fallos += "la busqueda 'defender' no devolvio resultados" }
@@ -5962,6 +6086,9 @@ if ($SelfTest) {
     $Global:Cards[0].IsChecked = $true
     if ($TxtCounter.Text -ne '1') { $fallos += "el contador no reacciono al marcar una tarjeta" }
     if (-not $BtnExecute.IsEnabled) { $fallos += "el boton Ejecutar sigue deshabilitado con 1 seleccion" }
+    $SearchInput.Text = 'seleccionadas'
+    if (@($Global:Cards | Where-Object Visibility -eq 'Visible').Count -ne 1) { $fallos += 'Filtro de selección' }
+    $SearchInput.Clear()
     $Global:Cards[0].IsChecked = $false
     if ($TxtCounter.Text -ne '0') { $fallos += "el contador no volvio a cero" }
 
@@ -5997,6 +6124,7 @@ if ($SelfTest) {
     if ($fallos) {
         Write-Host "[selftest] FALLOS FUNCIONALES:" -ForegroundColor Red
         $fallos | ForEach-Object { Write-Host "   $_" -ForegroundColor Red }
+        throw 'Fallaron las pruebas funcionales'
     }
     else { Write-Host "[selftest] navegacion, busqueda, contador y rutinas responden" -ForegroundColor Green }
 

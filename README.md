@@ -9,7 +9,7 @@
 
 ## 📋 Qué es
 
-**ToolboxBS** es la navaja suiza de Windows: **257 herramientas** de reparación, limpieza, rendimiento, seguridad, diagnóstico de red e instalación de software, en una sola aplicación nativa hecha con PowerShell y WPF.
+**ToolboxBS** es la navaja suiza de Windows: **258 herramientas** de reparación, limpieza, rendimiento, seguridad, diagnóstico de red e instalación de software, en una sola aplicación nativa hecha con PowerShell y WPF.
 
 Está pensada tanto para el usuario que quiere mantener su equipo como para el técnico que atiende decenas de máquinas al día y necesita hacer siempre lo mismo, rápido y sin olvidar pasos.
 
@@ -28,25 +28,28 @@ Está pensada tanto para el usuario que quiere mantener su equipo como para el t
 
 ## ⚡ Ejecución rápida
 
-Abre **PowerShell como Administrador** y ejecuta:
+Descarga y extrae el proyecto completo en Windows 10 u 11. Abre PowerShell en la carpeta del proyecto y ejecuta el lanzador local.
 
 ```powershell
-irm "https://cutt.ly/ToolboxBS" | iex
+.\ToolboxBS.ps1
 ```
 
-*Alternativa:*
+El lanzador abre `src\ToolboxBS.ps1`. Para explorar sin elevar permisos usa `.\ToolboxBS.ps1 -NoElevate`. Algunas herramientas requieren permisos de administrador.
 
-```powershell
-irm "https://brandonsepulveda.github.io/Tool" | iex
-```
+### Buscar por síntomas
 
-También puedes descargar el `.ps1` firmado desde [Releases](https://github.com/BrandonSepulveda/ToolboxBS/releases) y ejecutarlo directamente. Requiere Windows 10/11; se auto-eleva a Administrador si hace falta.
+Desde Inicio, pulsa **Sin internet** o **PC lento**. Con **Ctrl+F** también puedes escribir «disco lleno», «no se escucha» o «mi PC está lento». Las sugerencias usan reglas locales y no ejecutan acciones. La búsqueda admite varias palabras en cualquier orden e ignora las tildes.
 
+- Escribe `reversible` para filtrar herramientas con una acción de reversión.
+- Escribe `seleccionadas` para ver todas las marcas entre categorías.
+- Antes de ejecutar desde la interfaz, revisa el plan. Cancelar conserva la selección. La reversión disponible depende de cada herramienta.
+
+Para comprobar la interfaz y el catálogo sin ejecutar tareas, usa `.\ToolboxBS.ps1 -SelfTest`.
 ### 🌐 ¿Prefieres no descargar nada?
 
 La [**versión web**](https://brandonsepulveda.github.io/ToolboxBSweb.html) es un producto independiente: marcas las herramientas que necesitas, la página arma un `.bat` en tu navegador y tú lo ejecutas. No instala nada, no envía datos a ningún servidor y puedes leer el script completo antes de correrlo.
 
-📖 [**Documentación completa**](https://brandonsepulveda.github.io/Documentacion.html) — qué hace cada una de las 257 herramientas.
+📖 [**Documentación completa**](https://brandonsepulveda.github.io/Documentacion.html) — qué hace cada una de las 258 herramientas.
 
 ---
 
@@ -56,7 +59,7 @@ La [**versión web**](https://brandonsepulveda.github.io/ToolboxBSweb.html) es u
 - **Dashboard en tiempo real.** CPU, memoria, disco y tiempo encendido, más ocho comprobaciones de salud: activación, Defender, firewall, antigüedad del último parche, espacio libre, salud SMART, punto de restauración y reinicio pendiente.
 - **Reversión de cambios.** 25 herramientas traen su propia acción de deshacer, y todo lo que escribe en el registro hace un `reg export` antes de tocar nada.
 - **Rutinas de un clic.** 11 flujos armados para los casos que más se repiten: «El equipo va lento», «Recién formateado», «Después de un virus», «Antes de formatear», «No hay internet»…
-- **Búsqueda global.** `Ctrl+F` busca en las 257 herramientas sin importar el módulo.
+- **Búsqueda global.** `Ctrl+F` busca en las 258 herramientas sin importar el módulo.
 - **Perfiles.** Guarda tu selección en un `.json` y cárgala en el siguiente equipo.
 - **Modo consola.** La misma lógica sin abrir la ventana, para automatizar.
 - **Confirmación de riesgo.** Las 13 acciones difíciles de deshacer piden confirmación mostrando la lista exacta antes de ejecutar.
@@ -66,7 +69,7 @@ La [**versión web**](https://brandonsepulveda.github.io/ToolboxBSweb.html) es u
 ## 🖥️ Modo consola
 
 ```powershell
-# Listar las 257 herramientas con su id y categoría
+# Listar las 258 herramientas con su id y categoría
 .\ToolboxBS.ps1 -ListTools
 
 # Ejecutar una o varias sin interfaz gráfica

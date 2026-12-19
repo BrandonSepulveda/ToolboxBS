@@ -1,7 +1,6 @@
-﻿$pwshPath = "$($env:ProgramFiles)\PowerShell\7\pwsh.exe"
-
-if (Test-Path $pwshPath) {
-    Start-Process $pwshPath -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command irm https://cutt.ly/ToolboxBS |iex" -Verb RunAs
-} else {
-    Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command irm https://cutt.ly/ToolboxBS |iex" -Verb RunAs
+# Abrir la copia local. El script principal gestiona la elevacion.
+$entry = Join-Path $PSScriptRoot 'src\ToolboxBS.ps1'
+if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) {
+    throw 'Falta src\ToolboxBS.ps1. Extrae el proyecto completo antes de abrirlo.'
 }
+& $entry @args
