@@ -9,6 +9,7 @@ on:
     branches: [ main ]
     paths:
       - 'src/ToolboxBS.ps1'
+      - 'tests/RAMMap.ps1'
       - '.github/workflows/validar.yml'
   pull_request:
     branches: [ main ]
@@ -66,6 +67,12 @@ jobs:
               -File src/ToolboxBS.ps1 -ExportCatalog docs/catalogo.json
           & powershell -NoProfile -ExecutionPolicy Bypass `
               -File src/ToolboxBS.ps1 -ExportCatalog catalogo.full.json -WithCode
+
+      - name: Liberar RAM con las rutas de PowerShell 7 heredadas
+        shell: powershell
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File tests/RAMMap.ps1 -Catalog catalogo.full.json
+          if ($LASTEXITCODE) { exit 1 }
 
       - name: Avisar si el catalogo publicado quedo desactualizado
         shell: powershell

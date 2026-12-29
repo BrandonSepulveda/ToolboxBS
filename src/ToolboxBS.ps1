@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    ToolboxBS 5.0.2 - Enterprise / La navaja suiza de Windows
+    ToolboxBS 5.0.3 - Enterprise / La navaja suiza de Windows
 .DESCRIPTION
     Suite de mantenimiento, diagnostico, limpieza, rendimiento, seguridad, red y despliegue
     para Windows 10/11. Arquitectura por catalogo: las herramientas son datos y la UI se
@@ -93,6 +93,14 @@ $Global:Prelude = @'
 $ErrorActionPreference = "Continue"
 $ProgressPreference    = "SilentlyContinue"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+
+# Si la app se abre desde PowerShell 7, esta tarea (5.1) hereda sus rutas de
+# modulos y falla todo lo que autocarga: Get-AuthenticodeSignature, Get-Acl...
+# Se quitan esas rutas y van primero las propias, antes de usar ningun modulo.
+if ($PSVersionTable.PSVersion.Major -le 5) {
+    $rutas = @("$PSHOME\Modules", "$env:ProgramFiles\WindowsPowerShell\Modules") + @($env:PSModulePath -split ';')
+    $env:PSModulePath = @($rutas | Where-Object { $_ -and $_ -notmatch '\\PowerShell\\|\\Microsoft\.PowerShell_' } | Select-Object -Unique) -join ';'
+}
 
 # Un proceso 5.1 puede heredar PSModulePath de PowerShell 7. Cargar el
 # modulo del host evita la sobrecarga ExtractToDirectory incompatible.
@@ -1171,10 +1179,13 @@ try {
         throw 'Firma de Microsoft no valida.'
     }
     $stage = 'ejecucion'
-    Step "Vaciando solo la lista de espera. Si RAMMap solicita revisar su licencia, comprueba la ventana."
-    $proc = Start-Process -FilePath $exe -ArgumentList '-Et' -Wait -PassThru -ErrorAction Stop
-    if ($proc.ExitCode -ne 0) { throw "RAMMap devolvio el codigo $($proc.ExitCode)." }
-    OK 'RAMMap finalizo con codigo 0.'
+    Step "Vaciando listas de memoria. Si RAMMap solicita revisar su licencia, comprueba la ventana."
+    # Los cuatro de la v4: con -Et solo, el uso total casi no baja.
+    foreach ($sw in @('-Ew','-Et','-Em','-E0')) {
+        $proc = Start-Process -FilePath $exe -ArgumentList $sw -Wait -PassThru -ErrorAction Stop
+        if ($proc.ExitCode -ne 0) { throw "RAMMap $sw devolvio el codigo $($proc.ExitCode)." }
+    }
+    OK "Standby list, working sets y memoria modificada liberados."
 }
 catch {
     ERR "RAMMap - fallo de $stage. $($_.Exception.Message)"
@@ -1190,7 +1201,9 @@ Start-Sleep -Seconds 2
 $os = Get-CimInstance Win32_OperatingSystem
 $despues = ($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) * 1KB
 ROW "En uso (despues)" (Human $despues)
-INFO 'La memoria en espera ya cuenta como disponible. El uso total puede no variar.'
+$dif = $antes - $despues
+if ($dif -gt 0) { OK ("Liberados " + (Human $dif)) } else { INFO "Sin cambio significativo (el sistema ya estaba optimo)." }
+
 Step "Top 15 procesos por memoria"
 Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 15 |
     ForEach-Object { ROW $_.ProcessName (Human $_.WorkingSet64) }
@@ -2630,7 +2643,7 @@ $null = $sb.Append("<h2>Software instalado ($($sw.Count) programas)</h2><div cla
 foreach ($s in $sw) { $null = $sb.Append("<tr><td class=k>$($s.DisplayName)</td><td>$($s.DisplayVersion)</td><td>$($s.Publisher)</td></tr>") }
 $null = $sb.Append("</table></div>")
 
-$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS 5.0.2</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
+$null = $sb.Append("<div class=foot>Generado por <span class=logo>ToolboxBS 5.0.3</span> &middot; Brandon Sepulveda &middot; $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')</div></body></html>")
 
 $f = Join-Path (BSDir "reportes") ("reporte_" + $env:COMPUTERNAME + "_" + (Stamp) + ".html")
 $sb.ToString() | Set-Content $f -Encoding UTF8
@@ -4444,7 +4457,7 @@ if ($ExportCatalog) {
     # (la version web) se genere sin volver a escribir el PowerShell a mano.
     if ($WithCode) {
         [pscustomobject]@{
-            Version    = '5.0.2'
+            Version    = '5.0.3'
             Generado   = (Get-Date).ToString('s')
             Preludio   = $Global:Prelude
             Categorias = $Global:Cats
@@ -4501,7 +4514,7 @@ if ($RunTool) {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Name="MainWindow" Title="ToolboxBS 5.0.2" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
+        x:Name="MainWindow" Title="ToolboxBS 5.0.3" Height="820" Width="1340" MinHeight="640" MinWidth="1080"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip" FontFamily="Segoe UI">
 
@@ -4713,7 +4726,7 @@ $xaml = @'
                   <TextBlock Text="TOOLBOX" Foreground="White" FontSize="17" FontWeight="Bold"/>
                   <TextBlock Text="BS" Foreground="{DynamicResource AccentBlue}" FontSize="17" FontWeight="Bold"/>
                 </StackPanel>
-                <TextBlock x:Name="LblVersion" Text="5.0.2" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
+                <TextBlock x:Name="LblVersion" Text="5.0.3" Foreground="{StaticResource Zinc500}" FontSize="9.5" FontWeight="Bold"/>
               </StackPanel>
             </StackPanel>
 
@@ -5431,7 +5444,7 @@ function Start-BSRun($tools, $revert) {
     $modo = if ($revert) { "REVERSION" } else { "EJECUCION" }
     Emit ""
     Emit ("=" * 78) 'head'
-    Emit "  ToolboxBS 5.0.2 - $modo de $($Global:TotalTareas) tarea(s)" 'head'
+    Emit "  ToolboxBS 5.0.3 - $modo de $($Global:TotalTareas) tarea(s)" 'head'
     Emit "  $(Get-Date -Format 'dddd dd/MM/yyyy HH:mm:ss')  |  $env:COMPUTERNAME  |  $env:USERNAME" 'dim'
     Emit "  Registro: $($Global:SesionLog)" 'dim'
     Emit ("=" * 78) 'head'
@@ -5906,7 +5919,7 @@ $script:ReleaseApi = 'https://api.github.com/repos/BrandonSepulveda/ToolboxBS/re
 function Get-BSUpdate($release) {
     if ($release.draft -or $release.prerelease -or $release.tag_name -cnotmatch '^v?\d+\.\d+(\.\d+)?$') { return }
     $version = [version]($release.tag_name -replace '^v','')
-    if ($version -le [version]'5.0.2') { return }
+    if ($version -le [version]'5.0.3') { return }
     $asset = $release.assets | Where-Object name -ceq 'ToolboxBS.ps1' | Select-Object -First 1
     $url = "https://github.com/BrandonSepulveda/ToolboxBS/releases/download/$($release.tag_name)/ToolboxBS.ps1"
     if ($asset.browser_download_url -cne $url -or $asset.digest -notmatch '^sha256:[a-f0-9]{64}$') { throw 'La versión no ofrece un script verificable.' }
@@ -6227,7 +6240,7 @@ foreach ($r in $Global:Recetas) { $RecipePanel.Children.Add((New-RecipeButton $r
                 Nombre  = [System.IO.Path]::GetFileNameWithoutExtension($dlg.FileName)
                 Creado  = (Get-Date).ToString('s')
                 Equipo  = $env:COMPUTERNAME
-                Version = '5.0.2'
+                Version = '5.0.3'
                 Ids     = $sel
             } | ConvertTo-Json -Depth 4 | Set-Content $dlg.FileName -Encoding UTF8
             [System.Windows.MessageBox]::Show("Perfil guardado con $($sel.Count) herramientas:`n$($dlg.FileName)", "ToolboxBS", 'OK', 'Information') | Out-Null
@@ -6335,7 +6348,7 @@ $window.Add_Closing({
 Update-Stats
 Update-Health
 Show-View 'dash'
-Write-Con "ToolboxBS 5.0.2 listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
+Write-Con "ToolboxBS 5.0.3 listo. $($Global:Catalog.Count) herramientas cargadas." 'head'
 Write-Con "La salida de cada tarea aparece aqui en vivo y se guarda en Documentos\ToolboxBS\logs." 'dim'
 
 if ($Shot) {
